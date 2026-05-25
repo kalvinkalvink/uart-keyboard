@@ -1,0 +1,2 @@
+[console_scripts]
+uart-keyboard = uart_keyboard.cli:main

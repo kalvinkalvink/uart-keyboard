@@ -1,0 +1,9 @@
+pyproject.toml
+src/uart_keyboard/__init__.py
+src/uart_keyboard/__main__.py
+src/uart_keyboard.egg-info/PKG-INFO
+src/uart_keyboard.egg-info/SOURCES.txt
+src/uart_keyboard.egg-info/dependency_links.txt
+src/uart_keyboard.egg-info/entry_points.txt
+src/uart_keyboard.egg-info/requires.txt
+src/uart_keyboard.egg-info/top_level.txt

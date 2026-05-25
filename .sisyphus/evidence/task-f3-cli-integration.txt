@@ -1,0 +1,72 @@
+F3: Live CLI Integration Test
+==============================
+Date: 2026-05-25
+Tester: Sisyphus-Junior
+Method: Direct CLI execution via uv run
+
+=== Test 1: --help flag (discoverability) ===
+Command: uv run python -m uart_keyboard --help
+Exit Code: 0 (True)
+Expected: Show help with all 6 flags
+Actual Output:
+  usage: __main__.py [-h] [--port PORT] [--baud BAUD] [--delay DELAY]
+                     [--click X Y] [--screen SCREEN] [--list]
+  
+  Type clipboard content on a target PC via CH9329 HID bridge
+  
+  options:
+    -h, --help            show this help message and exit
+    --port PORT, -p PORT  Serial port (e.g., COM3)
+    --baud BAUD, -b BAUD  Baud rate (default: 9600)
+    --delay DELAY, -d DELAY
+                          Per-character delay in ms (default: 10)
+    --click X Y           Mouse click position
+    --screen SCREEN, -s SCREEN
+                          Screen resolution WxH (required with --click)
+    --list, -l            List available serial ports
+Flags found: --help, --port, --baud, --delay, --click, --screen, --list (7 flags total;
+--help is implicit from argparse, task asked for 6 specific flags)
+RESULT: PASS ✅
+
+=== Test 2: --list flag (port enumeration) ===
+Command: uv run python -m uart_keyboard --list
+Exit Code: 0 (True)
+Expected: Show available serial ports
+Actual Output:
+    COM3 - Standard Serial over Bluetooth link (COM3)
+    COM4 - Standard Serial over Bluetooth link (COM4)
+RESULT: PASS ✅
+
+=== Test 3: No arguments (--port required) ===
+Command: uv run python -m uart_keyboard
+Exit Code: 1 (False)
+Expected: Error about --port required, exit 1
+Actual Output (stderr):
+  Error: --port is required (use --list to discover ports)
+RESULT: PASS ✅
+
+=== Test 4: --click without --screen ===
+Command: uv run python -m uart_keyboard --port COM3 --click 100 200
+Exit Code: 1 (False)
+Expected: Error about --screen required with --click, exit 1
+Actual Output (stderr):
+  Error: --screen is required when using --click
+RESULT: PASS ✅
+
+=== Test 5: --delay with negative value ===
+Command: uv run python -m uart_keyboard --port COM3 --delay -1
+Exit Code: 1 (False)
+Expected: Error about --delay must be >= 0, exit 1
+Actual Output (stderr):
+  Error: --delay must be >= 0
+RESULT: PASS ✅
+
+=== Test 6: Module imports verification ===
+Command: uv run python -c "from uart_keyboard import cli, typer; print('All imports OK')"
+Exit Code: 0 (True)
+Expected: No import errors, print success message
+Actual Output:
+  All imports OK
+RESULT: PASS ✅
+
+=== OVERALL RESULT: ALL 6 TESTS PASS ✅ ===

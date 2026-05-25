@@ -1,0 +1,15 @@
+[project]
+name = "uart-keyboard"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "pych9329-hid>=0.2.1",
+    "pyperclip>=1.9.0",
+    "pyserial>=3.5",
+]
+
+[project.scripts]
+uart-keyboard = "uart_keyboard.cli:main"
+
+[dependency-groups]
+dev = []
