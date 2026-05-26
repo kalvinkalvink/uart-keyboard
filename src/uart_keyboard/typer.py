@@ -6,6 +6,9 @@ from typing import Optional
 
 from pych9329_hid import HIDController, SerialTransport
 
+# Check for unmappable characters before typing
+from pych9329_hid.keymap import to_hid_code
+
 
 class ClipboardTyper:
     """Types clipboard content on a target PC via CH9329 HID bridge.
@@ -28,6 +31,9 @@ class ClipboardTyper:
         self.controller = HIDController(self.transport)
         # dwelling_time is in seconds, convert from ms
         self.controller.dwelling_time = delay_ms / 1000.0
+        # keypress_hold_time: pause between keyDown and keyUp inside press().
+        # Default is 0.05 (50ms), but CH9329 only needs ~10ms. Lower = faster typing.
+        self.controller.keypress_hold_time = 0.01  # 10ms
         self._skipped_chars: list[str] = []
 
     def type_text(self, text: str) -> None:
@@ -41,9 +47,6 @@ class ClipboardTyper:
             text: The text to type
         """
         self._skipped_chars.clear()
-
-        # Check for unmappable characters before typing
-        from pych9329_hid.keymap import to_hid_code
 
         skipped: list[str] = []
         for ch in text:
