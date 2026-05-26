@@ -92,7 +92,17 @@ def main() -> None:
         return
 
     # Delegate to typing engine (imported here to avoid circular imports)
+    from uart_keyboard.stop import STOP_HELP, TypingStopped, wait_interruptible
     from uart_keyboard.typer import ClipboardTyper
+
+    def _stop_message(reason: str, chars_typed: int) -> str:
+        if reason == "escape":
+            trigger = "Esc pressed"
+        else:
+            trigger = "mouse moved to top-left corner"
+        if chars_typed:
+            return f"Stopped ({trigger}) after {chars_typed} character(s)."
+        return f"Stopped ({trigger}) before typing started."
 
     try:
         with ClipboardTyper(
@@ -103,13 +113,15 @@ def main() -> None:
                 print(f"Clicking at ({x}, {y}) on {screen_w}x{screen_h} screen...")
                 typer.mouse_click(x, y, screen_w, screen_h)
 
-            print(f"Starting in 2 seconds — focus the target window now...")
-            import time
-
-            time.sleep(2)
+            print("Starting in 2 seconds — focus the target window now...")
+            print(STOP_HELP)
+            wait_interruptible(2)
 
             print(f"Typing {len(text)} characters...")
             typer.type_text(text)
+    except TypingStopped as e:
+        print(_stop_message(e.reason, e.chars_typed))
+        return
     except Exception as e:
         error_msg = str(e)
         if "could not open port" in error_msg:

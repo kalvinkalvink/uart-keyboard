@@ -32,6 +32,15 @@ uv lock
 uv sync
 ```
 
+## Cancelling
+
+While the tool is waiting or typing, you can stop at any time on the PC running this script:
+
+- Press **Esc**
+- Move the mouse to the **top-left corner** of the screen (within 10 pixels of the origin)
+
+These checks run on your host machine, not on the remote target.
+
 ## Usage
 
 ```bash

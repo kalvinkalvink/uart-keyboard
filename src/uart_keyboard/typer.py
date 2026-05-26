@@ -9,6 +9,8 @@ from pych9329_hid import HIDController, SerialTransport
 # Check for unmappable characters before typing
 from pych9329_hid.keymap import to_hid_code
 
+from uart_keyboard.stop import TypingStopped, stop_reason
+
 
 class ClipboardTyper:
     """Types clipboard content on a target PC via CH9329 HID bridge.
@@ -36,15 +38,21 @@ class ClipboardTyper:
         self.controller.keypress_hold_time = 0.01  # 10ms
         self._skipped_chars: list[str] = []
 
-    def type_text(self, text: str) -> None:
+    def type_text(self, text: str) -> int:
         """Type text character by character via HID scancodes.
 
-        Uses HIDController.write() which internally maps characters to
-        HID Usage IDs. Characters outside the HID scancode table
-        (e.g., emoji, CJK) are skipped by the library.
+        Checks host stop triggers (Esc, top-left mouse corner) between
+        characters. Characters outside the HID scancode table (e.g., emoji,
+        CJK) are skipped.
 
         Args:
             text: The text to type
+
+        Returns:
+            Number of characters successfully typed
+
+        Raises:
+            TypingStopped: If the user cancelled via Esc or the panic corner
         """
         self._skipped_chars.clear()
 
@@ -63,8 +71,20 @@ class ClipboardTyper:
             if len(skipped) > 10:
                 print(f"  ... and {len(skipped) - 10} more", file=sys.stderr)
 
-        # Type using the library's built-in write() (skips unmappable chars silently)
-        self.controller.write(text)
+        typed = 0
+        for ch in text:
+            reason = stop_reason()
+            if reason:
+                raise TypingStopped(reason, typed)
+
+            _mod, code = to_hid_code(ch)
+            if code is None:
+                continue
+
+            self.controller.press(ch)
+            typed += 1
+
+        return typed
 
     def mouse_click(self, x: int, y: int, screen_w: int, screen_h: int) -> None:
         """Move mouse to absolute position and click.
